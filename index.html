@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>职业发展评估 - 离职倾向量化测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: #1e3c72;
+    }
+    
+    .subtitle {
+      color: #666;
+      font-size: 13px;
+    }
+    
+    .progress {
+      background: #f0f0f0;
+      border-radius: 10px;
+      height: 6px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #1e3c72, #2a5298);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .question-card {
+      display: none;
+    }
+    
+    .question-card.active {
+      display: block;
+    }
+    
+    .question {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      color: #1e3c72;
+    }
+    
+    .question-meta {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 15px;
+      font-style: italic;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .option {
+      padding: 14px 18px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .option:hover {
+      border-color: #1e3c72;
+      background: #f8faff;
+    }
+    
+    .option.selected {
+      border-color: #1e3c72;
+      background: #1e3c72;
+      color: white;
+    }
+    
+    .option-score {
+      font-size: 12px;
+      opacity: 0.7;
+      font-weight: normal;
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(90deg, #1e3c72, #2a5298);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #666;
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+      background: #e0e0e0;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .result {
+      display: none;
+    }
+    
+    .result-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .result-emoji {
+      font-size: 56px;
+      margin-bottom: 10px;
+    }
+    
+    .result-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1e3c72;
+      margin-bottom: 8px;
+    }
+    
+    .result-index {
+      font-size: 16px;
+      color: #666;
+    }
+    
+    .index-bar {
+      background: #f0f0f0;
+      border-radius: 10px;
+      height: 20px;
+      margin: 20px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .index-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 1s ease;
+    }
+    
+    .index-low { background: linear-gradient(90deg, #00c853, #69f0ae); }
+    .index-medium { background: linear-gradient(90deg, #ffeb3b, #ff9800); }
+    .index-high { background: linear-gradient(90deg, #ff9800, #f44336); }
+    .index-critical { background: linear-gradient(90deg, #f44336, #b71c1c); }
+    
+    .index-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #999;
+      margin-top: 5px;
+    }
+    
+    .result-section {
+      background: #f8faff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+    
+    .result-section h3 {
+      color: #1e3c72;
+      font-size: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .result-section p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #444;
+    }
+    
+    .result-section ul {
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #444;
+    }
+    
+    .result-section li {
+      margin-bottom: 6px;
+    }
+    
+    .dimensions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .dimension-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+    }
+    
+    .dimension-name {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    
+    .dimension-score {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1e3c72;
+    }
+    
+    .dimension-bar {
+      background: #f0f0f0;
+      border-radius: 4px;
+      height: 6px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    
+    .dimension-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: #1e3c72;
+    }
+    
+    .recommendation {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    
+    .recommendation h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    
+    .recommendation ul {
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    
+    .recommendation li {
+      margin-bottom: 6px;
+    }
+    
+    .disclaimer {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+      line-height: 1.6;
+    }
+    
+    .theory-box {
+      background: #fff9e6;
+      border-left: 3px solid #ffc107;
+      padding: 12px 15px;
+      margin: 15px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .theory-box strong {
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="quiz">
+      <div class="header">
+        <h1>📊 职业发展评估</h1>
+        <p class="subtitle">基于职业心理学理论的离职倾向量化测试</p>
+      </div>
+      
+      <div class="progress">
+        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+      </div>
+      
+      <div id="questions"></div>
+      
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="prevBtn" disabled>← 上一题</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>下一题 →</button>
+      </div>
+    </div>
+    
+    <div id="result" class="result">
+      <div class="result-header">
+        <div class="result-emoji" id="resultEmoji">📊</div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-index" id="resultIndex"></div>
+      </div>
+      
+      <div class="index-bar">
+        <div class="index-fill" id="indexFill" style="width: 0%"></div>
+      </div>
+      <div class="index-labels">
+        <span>0% - 建议留任</span>
+        <span>50% - 谨慎评估</span>
+        <span>100% - 强烈建议离职</span>
+      </div>
+      
+      <div class="result-section">
+        <h3>📈 评估结论</h3>
+        <div id="conclusionText"></div>
+      </div>
+      
+      <div class="result-section">
+        <h3>📚 理论依据</h3>
+        <div id="theoryText"></div>
+      </div>
+      
+      <div class="dimensions" id="dimensions"></div>
+      
+      <div class="recommendation" id="recommendation"></div>
+      
+      <div class="disclaimer">
+        ⚠️ 本测试基于职业心理学理论（工作嵌入理论、职业倦怠模型、自我决定理论）<br>
+        测试结果仅供参考，不构成职业决策的唯一依据<br>
+        重大职业变动前建议咨询专业职业规划师或心理咨询师
+      </div>
+      
+      <button class="btn btn-primary" onclick="location.reload()" style="margin-top: 20px; width: 100%;">重新评估</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "过去 30 天内，您因工作感到情绪疲惫的天数约为？",
+        meta: "维度：情绪耗竭 | 参考：Maslach 职业倦怠量表",
+        options: [
+          { text: "25 天以上（几乎每天）", score: 4 },
+          { text: "15-24 天（大部分时间）", score: 3 },
+          { text: "5-14 天（偶尔）", score: 2 },
+          { text: "少于 5 天（很少）", score: 1 }
+        ]
+      },
+      {
+        q: "您目前的工作时长（含加班）平均每周约为？",
+        meta: "维度：工作负荷 | 参考：劳动法规定 + 职业健康研究",
+        options: [
+          { text: "60 小时以上", score: 4 },
+          { text: "50-59 小时", score: 3 },
+          { text: "40-49 小时", score: 2 },
+          { text: "40 小时以下", score: 1 }
+        ]
+      },
+      {
+        q: "您的实际薪资与行业同岗位中位值的对比约为？",
+        meta: "维度：薪酬公平 | 参考：薪酬公平理论 (Adams, 1965)",
+        options: [
+          { text: "低于行业 20% 以上", score: 4 },
+          { text: "低于行业 10-20%", score: 3 },
+          { text: "与行业持平 (±10%)", score: 2 },
+          { text: "高于行业 10% 以上", score: 1 }
+        ]
+      },
+      {
+        q: "过去 12 个月内，您获得晋升或显著加薪的次数为？",
+        meta: "维度：职业发展 | 参考：职业成长理论",
+        options: [
+          { text: "0 次，且未来 12 个月内无预期", score: 4 },
+          { text: "0 次，但有模糊承诺", score: 3 },
+          { text: "1 次", score: 2 },
+          { text: "2 次或以上", score: 1 }
+        ]
+      },
+      {
+        q: "您与直属上级的有效沟通频率（非任务分配）约为？",
+        meta: "维度：领导关系 | 参考：领导 - 成员交换理论 (LMX)",
+        options: [
+          { text: "几乎没有，关系紧张", score: 4 },
+          { text: "每月 1 次以下，仅限工作", score: 3 },
+          { text: "每周 1 次左右", score: 2 },
+          { text: "每周 2 次以上，有建设性反馈", score: 1 }
+        ]
+      },
+      {
+        q: "您认为当前岗位能发挥您核心能力的程度约为？",
+        meta: "维度：人岗匹配 | 参考：人 - 环境匹配理论",
+        options: [
+          { text: "30% 以下，大量能力闲置", score: 4 },
+          { text: "30-50%，部分能力闲置", score: 3 },
+          { text: "50-70%，基本匹配", score: 2 },
+          { text: "70% 以上，充分发挥", score: 1 }
+        ]
+      },
+      {
+        q: "过去 6 个月内，您主动学习新技能/知识的投入时间约为？",
+        meta: "维度：学习成长 | 参考：自我决定理论",
+        options: [
+          { text: "几乎为 0，无精力/动力学习", score: 4 },
+          { text: "每月少于 5 小时", score: 3 },
+          { text: "每月 5-15 小时", score: 2 },
+          { text: "每月 15 小时以上", score: 1 }
+        ]
+      },
+      {
+        q: "您对当前工作内容的自主决策权程度评估为？",
+        meta: "维度：工作自主性 | 参考：工作特征模型 (Hackman & Oldham)",
+        options: [
+          { text: "几乎无自主权，完全被指令驱动", score: 4 },
+          { text: "少量自主权，需频繁请示", score: 3 },
+          { text: "中等自主权，常规工作可自主", score: 2 },
+          { text: "高度自主，可自主规划工作方式", score: 1 }
+        ]
+      },
+      {
+        q: "过去 3 个月内，您主动浏览招聘网站/更新简历的频率为？",
+        meta: "维度：离职意向 | 参考：离职意向行为指标",
+        options: [
+          { text: "每周 3 次以上", score: 4 },
+          { text: "每周 1-2 次", score: 3 },
+          { text: "每月 1-3 次", score: 2 },
+          { text: "几乎不浏览", score: 1 }
+        ]
+      },
+      {
+        q: "想象继续在当前岗位工作 24 个月，您的心理感受为？",
+        meta: "维度：未来预期 | 参考：期望价值理论",
+        options: [
+          { text: "极度焦虑/抑郁，难以接受", score: 4 },
+          { text: "不太愿意，但勉强可接受", score: 3 },
+          { text: "无所谓，可以接受", score: 2 },
+          { text: "较为期待，有明确目标", score: 1 }
+        ]
+      },
+      {
+        q: "您目前的工作对您身心健康的影响程度为？",
+        meta: "维度：健康影响 | 参考：职业健康心理学",
+        options: [
+          { text: "已出现明显身心症状（失眠/焦虑/抑郁等）", score: 4 },
+          { text: "偶尔有轻微症状", score: 3 },
+          { text: "基本无影响", score: 2 },
+          { text: "有积极影响（成就感/满足感）", score: 1 }
+        ]
+      },
+      {
+        q: "您在当前组织中的社会联结强度（同事关系/归属感）为？",
+        meta: "维度：组织嵌入 | 参考：工作嵌入理论 (Mitchell et al.)",
+        options: [
+          { text: "几乎无联结，感觉孤立", score: 4 },
+          { text: "少量工作关系，无深层联结", score: 3 },
+          { text: "有稳定的同事关系", score: 2 },
+          { text: "有深厚的团队归属感和支持网络", score: 1 }
+        ]
+      }
+    ];
+
+    const dimensions = {
+      burnout: { name: "情绪耗竭", questions: [0, 1] },
+      compensation: { name: "薪酬发展", questions: [2, 3] },
+      relationship: { name: "领导关系", questions: [4] },
+      matching: { name: "人岗匹配", questions: [5, 6, 7] },
+      intention: { name: "离职意向", questions: [8, 9, 10, 11] }
+    };
+
+    const results = {
+      critical: {
+        emoji: "🚨",
+        title: "强烈建议：立即启动离职计划",
+        indexRange: "80-100%",
+        conclusion: `
+          <p><strong>综合评估得分显示您处于高度职业风险状态。</strong></p>
+          <p>您的多项指标已达到职业倦怠的临床阈值，继续留任可能对身心健康造成不可逆损害。从投资回报角度分析，当前岗位的时间投入产出比显著低于市场平均水平。</p>
+        `,
+        theory: `
+          <div class="theory-box">
+            <strong>Maslach 职业倦怠理论：</strong>当情绪耗竭、去人格化、低成就感三个维度同时处于高水平时，个体处于完全倦怠状态，建议立即干预。
+          </div>
+          <div class="theory-box">
+            <strong>工作嵌入理论：</strong>您的组织联结、匹配度、牺牲成本均处于低位，离职阻力较小。
+          </div>
+        `,
+        recommendation: `
+          <h3>📋 行动建议（按优先级排序）</h3>
+          <ul>
+            <li><strong>第 1-2 周：</strong>完成简历更新，联系 3-5 位猎头/前同事</li>
+            <li><strong>第 3-4 周：</strong>开始投递，目标每周 5-10 个岗位</li>
+            <li><strong>财务准备：</strong>确保有 3-6 个月生活费的应急储备</li>
+            <li><strong>健康优先：</strong>如已出现身心症状，建议同步寻求专业心理咨询</li>
+            <li><strong>不建议裸辞：</strong>除非身心健康已无法支撑日常工作</li>
+          </ul>
+        `
+      },
+      high: {
+        emoji: "⚠️",
+        title: "建议：认真考虑外部机会",
+        indexRange: "60-79%",
+        conclusion: `
+          <p><strong>综合评估显示您当前的职业满意度显著低于健康阈值。</strong></p>
+          <p>虽然尚未达到危机状态，但多个维度的负面信号表明，继续留任的边际收益递减。建议采取"积极观望"策略，系统性评估外部机会。</p>
+        `,
+        theory: `
+          <div class="theory-box">
+            <strong>期望价值理论：</strong>当个体感知的工作价值持续低于期望时，离职意向会显著上升。
+          </div>
+          <div class="theory-box">
+            <strong>投资模型：</strong>您已投入的时间成本不应成为继续留任的理由（沉没成本谬误）。
+          </div>
+        `,
+        recommendation: `
+          <h3>📋 行动建议（按优先级排序）</h3>
+          <ul>
+            <li><strong>设定时间线：</strong>给自己 3 个月时间，若内部无改善则启动离职</li>
+            <li><strong>内部沟通：</strong>与上级进行一次职业发展对话，明确表达诉求</li>
+            <li><strong>市场测试：</strong>每月投递 3-5 个岗位，了解自身市场价值</li>
+            <li><strong>技能投资：</strong>识别能力缺口，制定 3 个月提升计划</li>
+            <li><strong>财务规划：</strong>开始储备离职过渡资金</li>
+          </ul>
+        `
+      },
+      medium: {
+        emoji: "📊",
+        title: "建议：保持现状，定期评估",
+        indexRange: "40-59%",
+        conclusion: `
+          <p><strong>综合评估显示您处于职业中等满意度状态。</strong></p>
+          <p>当前岗位存在一定问题，但整体仍在可接受范围。建议采取"稳健策略"——在现有岗位上寻求改善，同时保持对外部机会的适度关注。</p>
+        `,
+        theory: `
+          <div class="theory-box">
+            <strong>双因素理论 (Herzberg)：</strong>区分保健因素（薪资、环境）和激励因素（成长、认可），针对性改善。
+          </div>
+          <div class="theory-box">
+            <strong>工作塑造理论：</strong>在现有岗位内重新设计工作内容，可能提升满意度。
+          </div>
+        `,
+        recommendation: `
+          <h3>📋 行动建议（按优先级排序）</h3>
+          <ul>
+            <li><strong>内部优化：</strong>识别最不满的 1-2 个维度，尝试内部改善</li>
+            <li><strong>定期评估：</strong>每季度进行一次自我评估，追踪变化趋势</li>
+            <li><strong>能力投资：</strong>利用现有平台积累可迁移技能</li>
+            <li><strong>网络建设：</strong>维护行业人脉，保持市场敏感度</li>
+            <li><strong>设定触发点：</strong>明确"什么情况出现时必须离开"的底线</li>
+          </ul>
+        `
+      },
+      low: {
+        emoji: "✅",
+        title: "建议：稳定发展，持续投资",
+        indexRange: "0-39%",
+        conclusion: `
+          <p><strong>综合评估显示您当前的职业状态处于健康水平。</strong></p>
+          <p>您在多个维度表现良好，当前岗位提供了较好的发展平台。建议采取"深耕策略"——在现有轨道上持续投入，争取更大发展空间。</p>
+        `,
+        theory: `
+          <div class="theory-box">
+            <strong>自我决定理论：</strong>您的自主性、胜任感、归属感需求得到较好满足，这是内在动机的核心要素。
+          </div>
+          <div class="theory-box">
+            <strong>职业资本理论：</strong>继续在现有领域深耕可积累稀缺且有价值的职业资本。
+          </div>
+        `,
+        recommendation: `
+          <h3>📋 行动建议（按优先级排序）</h3>
+          <ul>
+            <li><strong>争取晋升：</strong>制定 12-18 个月晋升计划，与上级对齐期望</li>
+            <li><strong>扩大影响：</strong>在团队/组织内承担更多责任，建立个人品牌</li>
+            <li><strong>持续学习：</strong>保持技能更新，避免舒适区陷阱</li>
+            <li><strong>适度关注市场：</strong>每半年了解一次市场行情，确保竞争力</li>
+            <li><strong>建立护城河：</strong>发展难以替代的专业能力或资源网络</li>
+          </ul>
+        `
+      }
+    };
+
+    let currentQuestion = 0;
+    let answers = new Array(questions.length).fill(null);
+
+    function renderQuestions() {
+      const container = document.getElementById('questions');
+      container.innerHTML = questions.map((q, i) => `
+        <div class="question-card ${i === 0 ? 'active' : ''}" data-index="${i}">
+          <div class="question">${q.q}</div>
+          <div class="question-meta">${q.meta}</div>
+          <div class="options">
+            ${q.options.map((opt, j) => `
+              <div class="option" data-score="${opt.score}" data-index="${j}">
+                <span>${opt.text}</span>
+                <span class="option-score">风险值：${opt.score}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.addEventListener('click', function() {
+          const card = this.closest('.question-card');
+          card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          answers[currentQuestion] = parseInt(this.dataset.score);
+          updateButtons();
+        });
+      });
+    }
+
+    function updateButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.disabled = answers[currentQuestion] === null;
+      
+      if (currentQuestion === questions.length - 1) {
+        nextBtn.innerHTML = "查看结果 →";
+      } else {
+        nextBtn.innerHTML = "下一题 →";
+      }
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion) / questions.length) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function showQuestion(index) {
+      document.querySelectorAll('.question-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+      
+      // Restore selection
+      if (answers[index] !== null) {
+        const card = document.querySelector(`.question-card[data-index="${index}"]`);
+        card.querySelectorAll('.option').forEach((opt, i) => {
+          opt.classList.toggle('selected', i === answers[index]);
+        });
+      }
+      
+      updateButtons();
+      updateProgress();
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', function() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', function() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      document.getElementById('quiz').style.display = 'none';
+      document.getElementById('result').style.display = 'block';
+      
+      const totalScore = answers.reduce((a, b) => a + b, 0);
+      const maxScore = questions.length * 4;
+      const percentage = Math.round((totalScore / maxScore) * 100);
+      
+      let result;
+      let indexClass;
+      if (percentage >= 80) { result = results.critical; indexClass = 'index-critical'; }
+      else if (percentage >= 60) { result = results.high; indexClass = 'index-high'; }
+      else if (percentage >= 40) { result = results.medium; indexClass = 'index-medium'; }
+      else { result = results.low; indexClass = 'index-low'; }
+      
+      document.getElementById('resultEmoji').textContent = result.emoji;
+      document.getElementById('resultTitle').textContent = result.title;
+      document.getElementById('resultIndex').textContent = `离职倾向指数：${percentage}% (${result.indexRange})`;
+      
+      setTimeout(() => {
+        document.getElementById('indexFill').style.width = percentage + '%';
+        document.getElementById('indexFill').className = `index-fill ${indexClass}`;
+      }, 100);
+      
+      document.getElementById('conclusionText').innerHTML = result.conclusion;
+      document.getElementById('theoryText').innerHTML = result.theory;
+      document.getElementById('recommendation').innerHTML = result.recommendation;
+      
+      // Calculate dimension scores
+      const dimensionHtml = Object.entries(dimensions).map(([key, dim]) => {
+        const dimQuestions = dim.questions;
+        const dimScore = dimQuestions.reduce((sum, qIdx) => sum + answers[qIdx], 0);
+        const dimMax = dimQuestions.length * 4;
+        const dimPercent = Math.round((dimScore / dimMax) * 100);
+        
+        let color;
+        if (dimPercent >= 75) color = '#f44336';
+        else if (dimPercent >= 50) color = '#ff9800';
+        else if (dimPercent >= 25) color = '#ffc107';
+        else color = '#4caf50';
+        
+        return `
+          <div class="dimension-card">
+            <div class="dimension-name">${dim.name}</div>
+            <div class="dimension-score" style="color: ${color}">${dimPercent}%</div>
+            <div class="dimension-bar">
+              <div class="dimension-fill" style="width: ${dimPercent}%; background: ${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('dimensions').innerHTML = dimensionHtml;
+    }
+
+    // Initialize
+    renderQuestions();
+    updateButtons();
+    updateProgress();
+  </script>
+</body>
+</html>
